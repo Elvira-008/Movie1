@@ -1,3 +1,5 @@
+from rest_framework.fields import SerializerMethodField
+
 from .models import *
 from rest_framework import serializers
 
@@ -62,49 +64,108 @@ class ProfileSerializer(serializers.ModelSerializer):
 class CountrySerializer(serializers.ModelSerializer):
     class Meta:
         model= Country
-        fields = '__all__'
+        fields = ['id', 'country_name']
 
 
-class DirectorSerializers(serializers.ModelSerializer):
+class DirectorSerializer(serializers.ModelSerializer):
+    class Meta:
+        model= Director
+        fields = ['director_name']
+
+
+class DirectorListSerializers(serializers.ModelSerializer):
     class Meta:
         model = Director
-        fields = '__all__'
+        fields = ['id', 'director_name']
 
 
 class ActorSerializers(serializers.ModelSerializer):
     class Meta:
         model = Actor
-        fields = '__all__'
+        fields = ['id', 'actor_name']
+
+
+class ActorListSerializers(serializers.ModelSerializer):
+    class Meta:
+        model = Actor
+        fields = ['id', 'actor_name']
+
 
 
 class GenreSerializers(serializers.ModelSerializer):
     class Meta:
         model = Genre
-        fields = '__all__'
+        fields = ['id', 'genre_name']
 
 
-class MovieSerializers(serializers.ModelSerializer):
+class MovieListSerializers(serializers.ModelSerializer):
+    year = serializers.DateField(format='%Y')
+    country = CountrySerializer(many=True)
+    genre = GenreSerializers(many=True)
+
+
     class Meta:
         model = Movie
-        fields = '__all__'
+        fields = ['id', 'movie_image', 'movie_name', 'year', 'country', 'genre', 'status_movie']
+
+
+class DirectorDetailSerializers(serializers.ModelSerializer):
+    director_movie = MovieListSerializers(many=True, read_only=True)
+
+    class Meta:
+        model = Director
+        fields = ['director_name', 'director_image', 'age', 'bio', 'director_movie']
+
+
+class ActorDetailSerializers(serializers.ModelSerializer):
+    actor_movie = MovieListSerializers(many=True, read_only=True)
+
+    class Meta:
+        model = Actor
+        fields = ['actor_name', 'actor_image', 'age', 'bio', 'actor_movie']
 
 
 class MovieLanguagesSerializers(serializers.ModelSerializer):
     class Meta:
         model = MovieLanguages
-        fields = '__all__'
+        fields = ['id', 'language', 'video']
 
 
 class MomentsSerializers (serializers.ModelSerializer):
     class Meta:
         model = Moments
-        fields = '__all__'
+        fields = ['movie_moments']
+
+
+
+class MovieDetailSerializers(serializers.ModelSerializer):
+    year = serializers.DateField(format=('%d-%m-%Y'))
+    country = CountrySerializer(many=True)
+    director = DirectorSerializer(many=True)
+    actor = ActorSerializers(many=True)
+    genre = GenreSerializers(many=True)
+    videos = MovieLanguagesSerializers(many=True, read_only=True)
+    images = MomentsSerializers(many=True, read_only=True)
+    avg_rating = serializers.SerializerMethodField()
+    get_count_people = serializers.SerializerMethodField()
+
+
+    class Meta:
+        model = Movie
+        fields = ['movie_name', 'year', 'country', 'director', 'actor', 'genre', 'types', 'movie_time', 'movie_trailer',
+                  'movie_image', 'description', 'status_movie', 'videos', 'images', 'avg_rating', 'get_count_people']
+
+    def get_avg_rating(self, obj):
+        return obj.get_avg_rating()
+
+    def get_count_people(self, obj):
+        return obj.get_count_people()
 
 
 class RatingSerializers(serializers.ModelSerializer):
     class Meta:
         model = Rating
-        fields = '__all__'
+        fields = ['id','user', 'parent','movie', 'stars', 'text', 'created_date']
 
 
 class FavoriteSerializers(serializers.ModelSerializer):

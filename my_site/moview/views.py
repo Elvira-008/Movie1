@@ -1,10 +1,12 @@
 from rest_framework import viewsets, generics, status, permissions
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import *
 
-from .serializers import (ProfileSerializer, CountrySerializer, DirectorSerializers, ActorSerializers, GenreSerializers,
-                          MovieSerializers, MovieLanguagesSerializers, MomentsSerializers, UserSerializer,
+from .serializers import (ProfileSerializer, CountrySerializer, DirectorListSerializers, DirectorDetailSerializers, ActorListSerializers,
+                          ActorDetailSerializers, GenreSerializers,
+                          MovieListSerializers, MovieDetailSerializers, UserSerializer,
                           RatingSerializers, FavoriteSerializers, FavoriteMovieSerializers, HistorySerializers,
                           LoginSerializer)
 
@@ -54,21 +56,26 @@ class ProfileViewSet(viewsets.ModelViewSet):
 class CountryViewSet(viewsets.ModelViewSet):
     queryset = Country.objects.all()
     serializer_class = CountrySerializer
-    filter_backends = [SearchFilter, OrderingFilter]
-    filterset_fields = ['country', 'year', 'genre', 'status_movie', 'actor', 'director']
-    search_fields = ['movie_name']
-    ordering_fields = ['year']
 
 
-class DirectorViewSet(viewsets.ModelViewSet):
+
+class DirectorListAPIView(generics.ListAPIView):
     queryset = Director.objects.all()
-    serializer_class = DirectorSerializers
+    serializer_class = DirectorListSerializers
+
+class DirectorDetailAPIView(generics.RetrieveAPIView):
+    queryset = Director.objects.all()
+    serializer_class = DirectorDetailSerializers
 
 
-
-class ActorViewSet(viewsets.ModelViewSet):
+class ActorListAPIView(generics.ListAPIView):
     queryset = Actor.objects.all()
-    serializer_class = ActorSerializers
+    serializer_class = ActorListSerializers
+
+
+class ActorDetailAPIView(generics.ListAPIView):
+    queryset = Actor.objects.all()
+    serializer_class = ActorDetailSerializers
 
 
 class GenreViewSet(viewsets.ModelViewSet):
@@ -76,25 +83,24 @@ class GenreViewSet(viewsets.ModelViewSet):
     serializer_class = GenreSerializers
 
 
-class MovieViewSet(viewsets.ModelViewSet):
+class MovieListView(generics.ListAPIView):
     queryset = Movie.objects.all()
-    serializer_class = MovieSerializers
+    serializer_class = MovieListSerializers
+    filter_backends = [SearchFilter, OrderingFilter]
+    filterset_fields = ['country', 'year', 'genre', 'status_movie', 'actor', 'director']
+    search_fields = ['movie_name']
+    ordering_fields = ['year']
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
-
-class MovieLanguagesViewSet(viewsets.ModelViewSet):
-    queryset = MovieLanguages.objects.all()
-    serializer_class = MovieLanguagesSerializers
-
-
-class MomentsViewSet(viewsets.ModelViewSet):
-    queryset = Moments.objects.all()
-    serializer_class = MomentsSerializers
+class MovieDetailView(generics.RetrieveAPIView):
+    queryset = Movie.objects.all()
+    serializer_class = MovieDetailSerializers
 
 
 class RatingViewSet(viewsets.ModelViewSet):
     queryset = Rating.objects.all()
     serializer_class = RatingSerializers
-
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
 class FavoriteViewSet(viewsets.ModelViewSet):
     queryset = Favorite.objects.all()
