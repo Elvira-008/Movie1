@@ -3,9 +3,6 @@ from rest_framework.fields import SerializerMethodField
 from .models import *
 from rest_framework import serializers
 
-from rest_framework_simplejwt.tokens import RefreshToken
-from django.contrib.auth import authenticate
-
 
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import authenticate
@@ -65,7 +62,6 @@ class CountrySerializer(serializers.ModelSerializer):
     class Meta:
         model= Country
         fields = ['id', 'country_name']
-
 
 class DirectorSerializer(serializers.ModelSerializer):
     class Meta:
